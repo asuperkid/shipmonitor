@@ -64,7 +64,14 @@
       berth: "申請公用碼頭，卻未附船席申請。",
       service: detail === "missing" ? "未附港灣委託紀錄。" : "港灣委託缺少服務項目。"
     };
-    return { name, berth, docs, issue, explanation: explanations[issue] };
+    const evidence = {
+      forecast: detail === "missing" ? ["missing-0", "進港預報文件"] : ["0-0", "簽證編號"],
+      identity: detail === "imo" ? ["1-1", "IMO 編號"] : ["1-0", "船舶名稱"],
+      berth: ["missing-2", "船席申請文件"],
+      service: detail === "missing" ? ["missing-3", "港灣委託文件"] : ["3-1", "服務項目"]
+    };
+    const [evidenceKey, evidenceLabel] = evidence[issue] || ["", ""];
+    return { name, berth, docs, issue, explanation: explanations[issue], evidenceKey, evidenceLabel };
   }
   function restart() {
     const valid = shuffle(templates.filter(x => !x[3])).slice(0, 3);
@@ -104,10 +111,19 @@
       tab = Number(b.dataset.tab); renderPaper();
     });
     const doc = c.docs[tab];
-    if (doc === null || doc === "na") {
+    if (doc === null) {
+      const key = "missing-" + tab, marked = marks.has(key);
       $("paper").innerHTML = '<div class="paper-header"><div><small>DOCUMENT RECORD</small><h3>' + titles[tab] +
-        '</h3></div></div><div class="missing"><strong>' + (doc === null ? "未附文件" : "不適用") +
-        '</strong><span>' + (doc === null ? "卷宗內沒有這項紀錄。" : "此案為專用碼頭，免附公用碼頭船席申請。") + '</span></div>';
+        '</h3></div></div><button type="button" class="missing missing-mark ' + (marked ? "marked" : "") +
+        '" data-key="' + key + '" aria-pressed="' + marked + '"><strong>未附文件</strong><span>卷宗內沒有這項紀錄。</span>' +
+        '<span class="flag">' + (marked ? "已標記" : "點選標記此缺漏") + '</span></button>';
+      wireMarkButtons();
+      return;
+    }
+    if (doc === "na") {
+      $("paper").innerHTML = '<div class="paper-header"><div><small>DOCUMENT RECORD</small><h3>' + titles[tab] +
+        '</h3></div></div><div class="missing"><strong>不適用</strong>' +
+        '<span>此案為專用碼頭，免附公用碼頭船席申請。</span></div>';
       return;
     }
     $("paper").innerHTML = '<div class="paper-header"><div><small>PORT DOCUMENT / 0' + (tab + 1) +
@@ -118,13 +134,16 @@
           '" aria-pressed="' + marked + '"><span class="label">' + label + '</span><span class="value">' +
           value + '</span><span class="flag">' + (marked ? "已標記" : "") + '</span></button>';
       }).join("");
-    $("paper").querySelectorAll(".field").forEach(b => b.onclick = () => {
+    wireMarkButtons();
+  }
+  function wireMarkButtons() {
+    $("paper").querySelectorAll("[data-key]").forEach(b => b.onclick = () => {
       const key = b.dataset.key;
       if (marks.has(key)) marks.delete(key); else marks.add(key);
       const active = marks.has(key);
       b.classList.toggle("marked", active);
       b.setAttribute("aria-pressed", String(active));
-      b.querySelector(".flag").textContent = active ? "已標記" : "";
+      b.querySelector(".flag").textContent = active ? "已標記" : (b.classList.contains("missing-mark") ? "點選標記此缺漏" : "");
     });
   }
   function showModal(mode, html) {
@@ -138,7 +157,7 @@
       '<p>你是商船進港資料審查員。每班審查 8 案，逐一切換四份文件。</p>' +
       '<ul><li>確認預報有簽證編號，船名與 IMO 編號一致。</li><li>公用碼頭須有船席申請，專用碼頭免附。</li>' +
       '<li>港灣委託須有服務項目。</li><li>資料齊全選放行，發現問題選拒絕並指定原因。</li></ul>' +
-      '<p>每次判錯扣 15 分及一次容錯。用 A 放行、R 拒絕。點欄位可標記疑義。</p>' +
+      '<p>拒絕案件請只標記正確的疑義欄位；資料完整的案件請勿標記。判斷或標記錯誤都會扣 15 分及一次容錯。用 A 放行、R 拒絕。</p>' +
       '<p>本遊戲使用虛構資料與簡化規則，僅供教學。</p><button class="approve" id="helpClose">開始審查</button>');
     $("helpClose").onclick = closeModal;
   }
@@ -170,15 +189,29 @@
   }
   function resolveDecision(reason) {
     if (phase !== "animating") return;
-    const c = queue[index], correct = c.issue === reason;
+    const c = queue[index], decisionCorrect = c.issue === reason;
+    const evidenceCorrect = c.issue
+      ? marks.size === 1 && marks.has(c.evidenceKey)
+      : marks.size === 0;
+    const correct = decisionCorrect && evidenceCorrect;
     phase = "feedback";
     if (!correct) { strikes++; score = Math.max(0, score - 15); }
     index++; updateStats();
     const expected = c.issue ? "拒絕申請 · " + reasons[c.issue] : "放行申請";
+    const evidenceFeedback = c.issue
+      ? evidenceCorrect
+        ? "證據標記正確：" + c.evidenceLabel + "。"
+        : marks.has(c.evidenceKey)
+          ? "有標到正確欄位，但多標了其他欄位；只標記疑義證據。正確證據：" + c.evidenceLabel + "。"
+          : "漏標或標錯疑義證據。應標記：" + c.evidenceLabel + "。"
+      : evidenceCorrect
+        ? "未標記疑義欄位，符合本案資料完整。"
+        : "本案資料完整，不應標記疑義欄位。";
     showModal("feedback", '<span class="eyebrow">CASE REVIEW</span><h2 class="' + (correct ? "good" : "bad") +
-      '">' + (correct ? "審查正確" : "審查有誤") + '</h2><p>' + c.name + ' 的案件已完成審查。</p>' +
-      '<div class="result-box"><b>正確決定</b><p>' + expected + '</p><p>' + c.explanation + '</p></div>' +
-      '<p>' + (correct ? "積分維持不變。" : "扣除 15 分，使用一次容錯。") + '</p>' +
+      '">' + (correct ? "審查正確" : decisionCorrect ? "證據標記需修正" : "審查有誤") + '</h2><p>' + c.name + ' 的案件已完成審查。</p>' +
+      '<div class="result-box"><b>正確決定</b><p>' + expected + '</p><p>' + c.explanation + '</p>' +
+      '<b>證據標記</b><p>' + evidenceFeedback + '</p></div>' +
+      '<p>' + (correct ? "積分維持不變。" : (decisionCorrect ? "判斷正確，但證據標記未通過。" : "審查判斷錯誤。") + " 扣除 15 分，使用一次容錯。") + '</p>' +
       '<button class="approve" id="next">' + (strikes >= 3 || index >= queue.length ? "查看班次結算" : "下一件申請") + '</button>');
     $("next").onclick = () => {
       closeModal();
