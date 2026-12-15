@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#252825"><meta name="description" content="像素風商船進港審查教學遊戲">
+<title>港務審查員｜商船入港</title><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="brand-icon" aria-hidden="true">⚓</span><div><div class="brand-en">HARBOR CONTROL / 07</div><h1>港務審查員</h1></div></div>
+  <div class="top-actions"><span class="training"><i></i> 教學模擬</span><button id="help" class="outline">操作說明</button></div>
+</header>
+<main>
+  <section class="console" aria-label="商船進港監看窗口">
+    <div class="console-header"><span>港務監看室</span><span>KAOHSIUNG PORT · VISITOR BAY</span><span class="live"><i></i> LIVE</span></div>
+    <div class="console-body">
+      <div class="instrument left-instrument">
+        <div class="instrument-label">港區示意</div>
+        <svg class="mini-map" viewBox="0 0 150 100" shape-rendering="crispEdges">
+          <rect width="150" height="100" fill="#243c3c"/>
+          <g stroke="#49665a" stroke-width="1"><path d="M0 25h150M0 50h150M0 75h150M38 0v100M75 0v100M112 0v100"/></g>
+          <path d="M0 5h45v15h19v12H26v17H0zm150 9h-27v18h-16v12h43zM0 80h39v20H0z" fill="#83906e"/>
+          <path d="M29 49h31v5H29zm65 10h34v5H94z" fill="#b6a77a"/>
+          <path d="M74 45h12v4H74zm-4 4h20v5H70z" fill="#e7b96b"/>
+        </svg>
+        <div class="instrument-label">值班紀錄</div>
+        <div class="instrument-read"><small>已審查</small><strong id="progress">0 / 8</strong></div>
+        <div class="track"><b id="bar"></b></div>
+      </div>
+      <div class="scene" id="scene">
+        <svg class="scene-art" viewBox="0 0 640 240" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges" aria-hidden="true">
+          <defs>
+            <pattern id="waves" width="56" height="18" patternUnits="userSpaceOnUse"><path d="M3 5h17v2H3zm29 8h15v2H32z" fill="#5b8588"/></pattern>
+            <clipPath id="sceneClip"><rect width="640" height="226"/></clipPath>
+          </defs>
+          <rect width="640" height="240" fill="#839593"/>
+          <path d="M0 61h38V49h28v8h50V43h34v13h38v9h44v-9h32v14h46v-7h48v8h52V53h35v10h47V49h38v14h40V52h47v18h39V59h34v18H0z" fill="#667e7c"/>
+          <path d="M0 112h640v20H0z" fill="#536963"/>
+          <g fill="#50635d"><path d="M20 96h40v17H20zm45-8h28v25H65zm35 12h54v13h-54zm361-9h42v22h-42zm48 10h48v12h-48zm61-16h46v28h-46z"/></g>
+          <g fill="none" stroke="#465d57" stroke-width="4"><path d="M104 112V44h7v68m-38-63h91l-41 11H73zm38-6 22 37m-42-28-13 27M533 112V36h8v76m-42-70h96l-46 13h-50zm42-6 27 38"/></g>
+          <path d="M0 126h640v114H0z" fill="#426b72"/><path d="M0 130h640v110H0z" fill="url(#waves)"/>
+          <g clip-path="url(#sceneClip)">
+            <g transform="translate(115 51)">
+              <g class="ship-art">
+                <path d="M12 117h398l-27 32H43z" fill="#303f40"/>
+                <path d="M30 139h362l-12 15H45z" fill="#934c3d"/>
+                <path d="M10 112h407v8H10z" fill="#b6a17b"/>
+                <path d="M31 58h66v54H31zM38 43h52v16H38zM47 34h34v10H47z" fill="#d3c9aa"/>
+                <path d="M39 48h45v8H39zM38 66h9v7h-9zm15 0h9v7h-9zm15 0h9v7h-9zm15 0h8v7h-8zM39 86h12v7H39zm20 0h12v7H59z" fill="#536d70"/>
+                <path d="M52 23h4v12h-4zm-9 5h23v3H43zM74 26h13v17H74z" fill="#424d49"/>
+                <path d="M99 89h51v23H99zm55 0h51v23h-51zm55 0h51v23h-51zm55 0h51v23h-51zm55 0h49v23h-49z" fill="#a76445"/>
+                <path d="M105 64h46v23h-46zm50 0h51v23h-51zm57 0h48v23h-48zm55 0h47v23h-47z" fill="#6f8071"/>
+                <path d="M107 66h4v19h-4zm10 0h3v19h-3zm10 0h3v19h-3zm10 0h3v19h-3zm22 0h3v19h-3zm11 0h3v19h-3zm11 0h3v19h-3zm35 0h3v19h-3zm12 0h3v19h-3zm42 0h3v19h-3zm12 0h3v19h-3z" fill="#526958"/>
+                <path d="M103 92h4v17h-4zm11 0h3v17h-3zm12 0h3v17h-3zm35 0h3v17h-3zm12 0h3v17h-3zm42 0h3v17h-3zm14 0h3v17h-3zm42 0h3v17h-3zm13 0h3v17h-3zm45 0h3v17h-3z" fill="#844b36"/>
+                <path d="M374 96h5v16h-5zm-8 0h21v3h-21z" fill="#cfb88c"/>
+                <path d="M54 126h11v4H54zm22 0h11v4H76zm22 0h11v4H98z" fill="#c2a875"/>
+              </g>
+            </g>
+          </g>
+          <path class="water-cover" d="M0 179h640v61H0z" fill="#426b72"/><path class="water-cover" d="M0 179h640v61H0z" fill="url(#waves)"/>
+          <g class="impact" fill="#f4d79a"><path d="M309 156h10v17h17v9h-17v13h-10v-13h-16v-9h16zM292 158h7v7h-7zm36 1h7v7h-7zm-39 31h8v6h-8zm43-2h8v7h-8z"/></g>
+          <g class="splash" fill="#bbd0c5"><path d="M155 164h7v12h-7zm-9-12h6v8h-6zm24 17h7v9h-7zm245-9h7v15h-7zm12-10h6v9h-6zm-25 20h7v9h-7zM185 177h205v4H185z"/></g>
+        </svg>
+        <div class="scene-caption"><span class="signal-square"></span> <span id="sceneStatus" aria-live="polite">等待審查</span></div>
+      </div>
+      <div class="instrument right-instrument">
+        <div class="instrument-label">班次狀態</div>
+        <div class="instrument-read"><small>審查積分</small><strong id="score">100</strong></div>
+        <div class="instrument-read"><small>剩餘容錯</small><strong id="lives" class="lives">● ● ●</strong></div>
+        <div class="instrument-label shift">日班 08:00</div>
+      </div>
+    </div>
+    <div class="console-sill"><span>▰ ▰ ▰</span><span>船舶進港審查窗口</span><span>▰ ▰ ▰</span></div>
+  </section>
+  <div class="workspace" id="workspace">
+    <section class="dossier">
+      <div class="dossier-head"><div><span class="eyebrow">VESSEL FILE</span><h2>進港申請卷宗</h2></div><span id="caseNo" class="case-no">KH-001</span></div>
+      <div class="vessel"><div class="vessel-icon" aria-hidden="true">▰</div><div><span>申請船舶</span><h3 id="vesselName"></h3></div><span id="berthType" class="type-tag"></span></div>
+      <div class="tabs" id="tabs" role="tablist" aria-label="申請文件"></div>
+      <div class="paper" id="paper" role="tabpanel" tabindex="0"></div>
+      <div class="stamp-fx" id="stampFx" hidden aria-hidden="true"><div class="stamp-machine"><div class="stamp-handle"></div><div class="stamp-base">APPROVED</div></div><div class="stamp-print">准予進港<small>APPROVED</small></div></div>
+      <div class="paper-note">點選有疑義的欄位加上標記，再選擇審查結果。</div>
+    </section>
+    <aside class="side">
+      <section class="rules"><div class="side-title"><span class="eyebrow">SHIFT RULES</span><h2>本班審查規則</h2></div>
+        <ol><li><b>進出港預報</b><span>須有預報及簽證編號。</span></li><li><b>船舶基本資料</b><span>船名與 IMO 編號須與預報一致。</span></li><li><b>公用碼頭船席</b><span>公用碼頭須有船席申請。</span></li><li><b>港灣委託</b><span>須有委託紀錄及服務項目。</span></li></ol>
+      </section>
+      <section class="decision"><span class="eyebrow">DECISION</span><h2>審查決定</h2><p>資料齊全且一致即可放行。</p>
+        <button id="approve" class="approve"><span>✓</span> 放行申請 <kbd>A</kbd></button>
+        <button id="reject" class="reject"><span>×</span> 拒絕申請 <kbd>R</kbd></button>
+        <div id="reasons" hidden><label for="reason">拒絕原因</label><select id="reason"><option value="">請選擇原因</option><option value="forecast">缺少進港預報或簽證</option><option value="identity">船舶資料不一致</option><option value="berth">缺少公用碼頭船席申請</option><option value="service">港灣委託資料不完整</option></select><button id="confirmReject" class="reject">確認拒絕</button></div>
+      </section>
+    </aside>
+  </div>
+  <footer><span>港務審查員 · 教學模擬</span><button id="restart" class="text-button">重新開始</button></footer>
+</main>
+<dialog id="modal"><div id="modalContent"></div></dialog>
+<script src="game.js"></script>
+</body></html>
