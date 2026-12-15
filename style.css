@@ -43,3 +43,7 @@ footer{display:flex;justify-content:space-between;align-items:center;padding:12p
 @keyframes reducedSink{0%,30%{opacity:1}100%{opacity:.12}}
 @keyframes reducedFlash{0%,100%{opacity:0}25%,65%{opacity:.85}}
 @keyframes reducedStamp{0%{opacity:0}15%,100%{opacity:1}}
+.missing-mark{width:100%;border:2px dashed #b5aa88;background:transparent;font:inherit;cursor:pointer}
+.missing-mark:hover,.missing-mark.marked{background:#d6c7a1}
+.missing-mark.marked{box-shadow:inset 3px 0 #a75a39}
+.missing-mark .flag{font-size:12px;color:#8d4932}
